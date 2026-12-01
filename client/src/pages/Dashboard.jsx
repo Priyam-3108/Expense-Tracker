@@ -124,7 +124,7 @@ const Dashboard = () => {
   const figure = (label, value, caption, busy = loading, sizeCls = 'text-xl md:text-2xl') => (
     <>
       <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">{label}</p>
-      <p className={`mt-2.5 ${sizeCls} leading-none font-medium tabular-nums truncate text-gray-900 dark:text-[#ededed]`}>
+      <p className={`mt-2.5 ${sizeCls} leading-tight md:leading-none font-medium tabular-nums break-all md:truncate text-gray-900 dark:text-[#ededed]`}>
         {busy ? skeleton('w-24 h-6') : <Amount whole value={value} currency={currency} />}
       </p>
       {caption && <p className={`mt-2.5 ${meta}`}>{caption}</p>}
@@ -204,7 +204,7 @@ const Dashboard = () => {
           <div className="min-w-0 flex flex-col justify-between h-full">
             <div>
               <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">Net</p>
-              <p className={`mt-2.5 pb-1 text-[30px] md:text-[36px] leading-none font-medium tabular-nums truncate ${current?.net < 0 ? toneClass.neg : 'text-gray-900 dark:text-[#ededed]'}`}>
+              <p className={`mt-2.5 pb-1 text-[30px] md:text-[36px] leading-tight md:leading-none font-medium tabular-nums break-all md:truncate ${current?.net < 0 ? toneClass.neg : 'text-gray-900 dark:text-[#ededed]'}`}>
                 {loading
                   ? skeleton('w-40 h-9')
                   : <Amount whole value={current?.net} currency={currency} sign={current?.net > 0 ? '+' : ''} />}
@@ -226,7 +226,7 @@ const Dashboard = () => {
               ? ' '
               : (compare(current?.income, previous?.income, ['more', 'less']) || 'Total recorded inflows'),
             loading,
-            'text-2xl md:text-[28px]'
+            'text-xl md:text-[28px]'
           )}
         </div>
         <div className="glass-card p-5 md:p-6 flex flex-col justify-between">
@@ -237,7 +237,7 @@ const Dashboard = () => {
               ? ' '
               : (compare(current?.expenses, previous?.expenses, ['more', 'less']) || (expenseRatio !== null ? `${expenseRatio}% of income` : 'Total outflows')),
             loading,
-            'text-2xl md:text-[28px]'
+            'text-xl md:text-[28px]'
           )}
           {skipSavings && !loading && rawCurrent?.savings > 0 && (
             <p className={`mt-1 ${meta}`}><Amount whole value={rawCurrent.savings} currency={currency} /> to savings, left out</p>
