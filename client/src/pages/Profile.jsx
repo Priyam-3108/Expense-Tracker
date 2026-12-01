@@ -2,11 +2,26 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { toast } from 'react-hot-toast';
+import Switch from '../components/Switch';
+import { formatDate } from '../utils/helpers';
+
+const label = 'block text-sm text-gray-700 dark:text-[#a1a1a6] mb-1.5';
+const half = 'md:max-w-[calc(50%-0.5rem)]';
+
+// Settings read as rows: what the section is on the left, its controls on the right
+const Section = ({ title, note, children }) => (
+  <section className="grid gap-4 xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] xl:gap-12 py-8 border-t border-gray-200 dark:border-white/[0.06]">
+    <div>
+      <h2 className="text-base font-medium text-gray-900 dark:text-[#ededed]">{title}</h2>
+      <p className="mt-1 text-sm text-gray-500 dark:text-[#85858b] xl:max-w-[17rem]">{note}</p>
+    </div>
+    <div className="glass-card p-5 md:p-6">{children}</div>
+  </section>
+);
 
 const Profile = () => {
   const { user, updateProfile, changePassword } = useAuth();
   const { setPrivate } = usePrivacy();
-  const [activeTab, setActiveTab] = useState('profile');
   const [loading, setLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [savingPrivacy, setSavingPrivacy] = useState(false);
@@ -68,237 +83,177 @@ const Profile = () => {
     }
   };
 
-  const tabs = [
-    { id: 'profile', label: 'Profile information' },
-    { id: 'password', label: 'Change password'},
-    { id: 'account', label: 'Account'},
+  const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
+  const since = user?.createdAt ? formatDate(user.createdAt, 'MMMM yyyy') : null;
+  const accountRows = [
+    ['Account ID', <span className="font-mono text-xs break-all">{user?._id || '—'}</span>],
+    ['Member since', user?.createdAt ? formatDate(user.createdAt, 'MMM d, yyyy') : '—'],
+    ['Last updated', user?.updatedAt ? formatDate(user.updatedAt, 'MMM d, yyyy') : '—'],
+    ['Status', (
+      <span className="inline-flex items-center gap-2">
+        <span className="h-1.5 w-1.5 rounded-full bg-green-600 dark:bg-[#4cc38a]" />
+        Active
+      </span>
+    )],
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="pb-24 md:pb-0">
       <div>
-        <h1 className="text-2xl md:text-[28px] leading-tight font-medium text-gray-900 dark:text-[#ededed]">Profile</h1>
+        <h1 className="text-2xl md:text-[32px] leading-tight font-medium tracking-[-0.02em] text-gray-900 dark:text-[#ededed]">Profile</h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-[#a1a1a6]">Your name, currency, password and privacy</p>
       </div>
 
-      <div className="border-b border-gray-200 dark:border-white/[0.06]">
-        <nav className="-mb-px flex space-x-8">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === tab.id
-                ? 'border-brass-500 dark:border-brass-400 text-brass-600 dark:text-brass-400'
-                : 'border-transparent text-gray-500 dark:text-[#a1a1a6] hover:text-gray-700 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/[0.15]'
-                }`}
+      {/* Whose ledger this is */}
+      <div className="mt-6 mb-8 flex items-center gap-4">
+        <div className="h-14 w-14 shrink-0 rounded-full border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#232325] flex items-center justify-center text-xl font-medium text-gray-900 dark:text-[#ededed]">
+          {initial}
+        </div>
+        <div className="min-w-0">
+          <p className="text-lg font-medium text-gray-900 dark:text-[#ededed] truncate">{user?.name || 'Your account'}</p>
+          <p className="text-sm text-gray-500 dark:text-[#85858b] truncate">{user?.email}</p>
+          {since && <p className="text-sm text-gray-500 dark:text-[#85858b]">Member since {since}</p>}
+        </div>
+      </div>
+
+      <Section title="Details" note="Your name and email, and the currency every amount is shown in">
+        <form onSubmit={handleProfileSubmit} className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="name" className={label}>Full name</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                autoComplete="name"
+                value={profileForm.name}
+                onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))}
+                className="glass-input w-full"
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="email" className={label}>Email address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                autoComplete="email"
+                value={profileForm.email}
+                onChange={(e) => setProfileForm((prev) => ({ ...prev, email: e.target.value }))}
+                className="glass-input w-full"
+                required
+              />
+            </div>
+          </div>
+
+          <div className={half}>
+            <label htmlFor="currency" className={label}>Currency</label>
+            <select
+              id="currency"
+              name="currency"
+              value={profileForm.currency}
+              onChange={(e) => setProfileForm((prev) => ({ ...prev, currency: e.target.value }))}
+              className="glass-input w-full"
+              required
             >
-              {tab.label}
+              <option value="USD">US Dollar ($)</option>
+              <option value="EUR">Euro (€)</option>
+              <option value="INR">Indian Rupee (₹)</option>
+              <option value="GBP">British Pound (£)</option>
+              <option value="JPY">Japanese Yen (¥)</option>
+              <option value="CNY">Chinese Yuan (¥)</option>
+              <option value="CAD">Canadian Dollar (C$)</option>
+              <option value="AUD">Australian Dollar (A$)</option>
+            </select>
+          </div>
+
+          <div className="pt-2 flex justify-end">
+            <button type="submit" disabled={loading} className="btn-primary btn-md">
+              {loading ? 'Saving…' : 'Save changes'}
             </button>
+          </div>
+        </form>
+      </Section>
+
+      <Section title="Privacy" note="Useful when you open the app in public or share your screen">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm text-gray-900 dark:text-[#ededed]">Hide amounts by default</p>
+            <p className="mt-0.5 text-xs text-gray-500 dark:text-[#85858b]">Masks every amount until you reveal it from the top bar</p>
+          </div>
+          <Switch
+            checked={privacyDefault}
+            onChange={handlePrivacyDefaultChange}
+            disabled={savingPrivacy}
+            aria-label="Hide amounts by default"
+            className="shrink-0 disabled:opacity-50"
+          />
+        </div>
+      </Section>
+
+      <Section title="Password" note="At least 6 characters">
+        <form onSubmit={handlePasswordSubmit} className="space-y-4">
+          <div className={half}>
+            <label htmlFor="currentPassword" className={label}>Current password</label>
+            <input
+              type="password"
+              id="currentPassword"
+              name="currentPassword"
+              autoComplete="current-password"
+              value={passwordForm.currentPassword}
+              onChange={(e) => setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))}
+              className="glass-input w-full"
+              required
+            />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="newPassword" className={label}>New password</label>
+              <input
+                type="password"
+                id="newPassword"
+                name="newPassword"
+                autoComplete="new-password"
+                value={passwordForm.newPassword}
+                onChange={(e) => setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))}
+                className="glass-input w-full"
+                required
+                minLength={6}
+              />
+            </div>
+            <div>
+              <label htmlFor="confirmPassword" className={label}>Confirm new password</label>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                autoComplete="new-password"
+                value={passwordForm.confirmPassword}
+                onChange={(e) => setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
+                className="glass-input w-full"
+                required
+              />
+            </div>
+          </div>
+          <div className="pt-2 flex justify-end">
+            <button type="submit" disabled={passwordLoading} className="btn-primary btn-md">
+              {passwordLoading ? 'Changing…' : 'Change password'}
+            </button>
+          </div>
+        </form>
+      </Section>
+
+      <Section title="Account" note="Passwords are stored hashed, data travels over encrypted connections and sessions expire on their own">
+        <dl className="-my-3 divide-y divide-gray-200 dark:divide-white/[0.06]">
+          {accountRows.map(([k, v]) => (
+            <div key={k} className="flex items-baseline justify-between gap-4 py-3">
+              <dt className="shrink-0 text-sm text-gray-500 dark:text-[#85858b]">{k}</dt>
+              <dd className="min-w-0 text-right text-sm text-gray-900 dark:text-[#ededed]">{v}</dd>
+            </div>
           ))}
-        </nav>
-      </div>
-
-      <div className="glass-card">
-        {activeTab === 'profile' && (
-          <div className="p-6">
-            <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Profile information</h2>
-            <form onSubmit={handleProfileSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-[#a1a1a6] mb-1">
-                  Full name
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={profileForm.name}
-                  onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))}
-                  className="glass-input w-full"
-                  required
-                />
-              </div>
-
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-[#a1a1a6] mb-1">
-                  Email address
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={profileForm.email}
-                  onChange={(e) => setProfileForm((prev) => ({ ...prev, email: e.target.value }))}
-                  className="glass-input w-full"
-                  required
-                />
-              </div>
-
-              <div>
-                <label htmlFor="currency" className="block text-sm font-medium text-gray-700 dark:text-[#a1a1a6] mb-1">
-                  Currency
-                </label>
-                <select
-                  id="currency"
-                  name="currency"
-                  value={profileForm.currency}
-                  onChange={(e) => setProfileForm((prev) => ({ ...prev, currency: e.target.value }))}
-                  className="glass-input w-full"
-                  required
-                >
-                  <option value="USD">US Dollar ($)</option>
-                  <option value="EUR">Euro (€)</option>
-                  <option value="INR">Indian Rupee (₹)</option>
-                  <option value="GBP">British Pound (£)</option>
-                  <option value="JPY">Japanese Yen (¥)</option>
-                  <option value="CNY">Chinese Yuan (¥)</option>
-                  <option value="CAD">Canadian Dollar (C$)</option>
-                  <option value="AUD">Australian Dollar (A$)</option>
-                </select>
-              </div>
-
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="btn-primary btn-md"
-                >
-                  {loading ? 'Saving…' : 'Save changes'}
-                </button>
-              </div>
-            </form>
-
-            <div className="flex items-center justify-between py-3">
-              <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-white">Hide amounts by default</p>
-                <p className="text-xs text-gray-500 dark:text-[#85858b]">
-                  Masks all monetary values across the app until you reveal them
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={privacyDefault}
-                disabled={savingPrivacy}
-                onClick={() => handlePrivacyDefaultChange(!privacyDefault)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  privacyDefault ? 'bg-brass-600' : 'bg-gray-300 dark:bg-white/[0.15]'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    privacyDefault ? 'translate-x-6' : 'translate-x-1'
-                  }`}
-                />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'password' && (
-          <div className="p-6">
-            <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Change password</h2>
-            <form onSubmit={handlePasswordSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 dark:text-[#a1a1a6] mb-1">
-                  Current password
-                </label>
-                <input
-                  type="password"
-                  id="currentPassword"
-                  name="currentPassword"
-                  value={passwordForm.currentPassword}
-                  onChange={(e) => setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))}
-                  className="glass-input w-full"
-                  required
-                />
-              </div>
-
-              <div>
-                <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 dark:text-[#a1a1a6] mb-1">
-                  New password
-                </label>
-                <input
-                  type="password"
-                  id="newPassword"
-                  name="newPassword"
-                  value={passwordForm.newPassword}
-                  onChange={(e) => setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))}
-                  className="glass-input w-full"
-                  required
-                  minLength={6}
-                />
-                <p className="text-xs text-gray-500 dark:text-[#a1a1a6] mt-1">Password must be at least 6 characters long</p>
-              </div>
-
-              <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-[#a1a1a6] mb-1">
-                  Confirm new password
-                </label>
-                <input
-                  type="password"
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  value={passwordForm.confirmPassword}
-                  onChange={(e) => setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
-                  className="glass-input w-full"
-                  required
-                />
-              </div>
-
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={passwordLoading}
-                  className="btn-primary btn-md"
-                >
-                  {passwordLoading ? 'Changing...' : 'Change password'}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-
-        {activeTab === 'account' && (
-          <div className="p-6">
-            <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Account information</h2>
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-gray-50 dark:bg-white/[0.03] p-4 rounded-xl border border-gray-100 dark:border-white/[0.05]">
-                  <h3 className="text-sm font-medium text-gray-500 dark:text-[#a1a1a6] mb-1">Account ID</h3>
-                  <p className="text-sm text-gray-900 dark:text-gray-100 font-mono">{user?._id || 'N/A'}</p>
-                </div>
-                <div className="bg-gray-50 dark:bg-white/[0.03] p-4 rounded-xl border border-gray-100 dark:border-white/[0.05]">
-                  <h3 className="text-sm font-medium text-gray-500 dark:text-[#a1a1a6] mb-1">Member since</h3>
-                  <p className="text-sm text-gray-900 dark:text-gray-100">
-                    {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
-                  </p>
-                </div>
-                <div className="bg-gray-50 dark:bg-white/[0.03] p-4 rounded-xl border border-gray-100 dark:border-white/[0.05]">
-                  <h3 className="text-sm font-medium text-gray-500 dark:text-[#a1a1a6] mb-1">Last updated</h3>
-                  <p className="text-sm text-gray-900 dark:text-gray-100">
-                    {user?.updatedAt ? new Date(user.updatedAt).toLocaleDateString() : 'N/A'}
-                  </p>
-                </div>
-                <div className="bg-gray-50 dark:bg-white/[0.03] p-4 rounded-xl border border-gray-100 dark:border-white/[0.05]">
-                  <h3 className="text-sm font-medium text-gray-500 dark:text-[#a1a1a6] mb-1">Account status</h3>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
-                    Active
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-6 p-4 bg-brass-50 dark:bg-brass-500/10 rounded-xl border border-brass-100 dark:border-brass-500/20">
-                <h3 className="text-sm font-medium text-brass-900 dark:text-brass-300 mb-2">Account security</h3>
-                <ul className="text-sm text-brass-800 dark:text-brass-400 space-y-1">
-                  <li>• Your password is securely hashed and stored</li>
-                  <li>• All data is transmitted over encrypted connections</li>
-                  <li>• Session tokens expire automatically for security</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+        </dl>
+      </Section>
     </div>
   );
 };

@@ -232,7 +232,7 @@ const Categories = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-3 items-start justify-between">
         <div>
-          <h1 className="text-2xl md:text-[28px] leading-tight font-medium text-gray-900 dark:text-[#ededed]">Categories</h1>
+          <h1 className="text-2xl md:text-[32px] leading-tight font-medium tracking-[-0.02em] text-gray-900 dark:text-[#ededed]">Categories</h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-[#a1a1a6]">How your entries are grouped in lists, charts and exports</p>
         </div>
         <div className="flex gap-2">

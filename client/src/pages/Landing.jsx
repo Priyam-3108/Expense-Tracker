@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { LayoutGrid, Coins, LineChart, Download, SlidersHorizontal, Moon } from 'lucide-react'
 import PublicNavbar from '../components/PublicNavbar'
@@ -42,9 +42,13 @@ const steps = [
 ]
 
 const Landing = () => {
+    const { hash, key } = useLocation()
+    // Navbar links like /#features arrive from other pages; the router doesn't scroll to hashes itself
     useEffect(() => {
-        window.scrollTo(0, 0)
-    }, [])
+        const target = hash && document.getElementById(hash.slice(1))
+        if (target) target.scrollIntoView({ behavior: 'smooth' })
+        else window.scrollTo(0, 0)
+    }, [hash, key])
 
     return (
         <div className={`min-h-screen flex flex-col ${paper.page} ${paper.ink}`}>

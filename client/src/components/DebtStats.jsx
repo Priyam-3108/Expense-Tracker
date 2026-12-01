@@ -6,13 +6,13 @@ const Card = ({ label, value, meta, tone, onClick, active, currency }) => (
         type="button"
         onClick={onClick}
         aria-pressed={!!active}
-        className={`glass-card p-4 sm:p-5 text-left transition-colors hover:border-gray-300 dark:hover:border-white/[0.14] focus:outline-none focus-visible:ring-2 focus-visible:ring-brass/50 ${active ? 'ring-1 ring-brass/50' : ''}`}
+        className={`glass-card p-5 md:p-6 text-left transition-colors hover:border-gray-300 dark:hover:border-white/[0.14] focus:outline-none focus-visible:ring-2 focus-visible:ring-brass/50 ${active ? 'ring-1 ring-brass/50' : ''}`}
     >
         <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">{label}</p>
-        <p className={`mt-2 text-xl md:text-2xl leading-none font-medium tabular-nums truncate ${tone}`}>
-            <Amount value={value} currency={currency} />
+        <p className={`mt-2.5 text-xl md:text-[28px] leading-tight md:leading-none font-medium tabular-nums break-all md:truncate ${tone}`}>
+            <Amount whole value={value} currency={currency} />
         </p>
-        <p className="mt-2 text-xs text-gray-500 dark:text-[#85858b]">{meta}</p>
+        <p className="mt-2.5 text-xs text-gray-500 dark:text-[#85858b]">{meta}</p>
     </button>
 );
 

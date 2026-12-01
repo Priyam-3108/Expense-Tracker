@@ -314,7 +314,7 @@ const AnalyticsDashboard = ({
             {/* Header */}
             <div className="flex flex-row items-start justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl md:text-[28px] leading-tight font-medium text-gray-900 dark:text-[#ededed]">
+                    <h1 className="text-2xl md:text-[32px] leading-tight font-medium tracking-[-0.02em] text-gray-900 dark:text-[#ededed]">
                         {isSharedView ? 'Shared analytics' : 'Analytics'}
                     </h1>
                     <p className="mt-1 text-sm text-gray-500 dark:text-[#a1a1a6]">
@@ -341,7 +341,7 @@ const AnalyticsDashboard = ({
             <div className="glass-card overflow-hidden">
                 {/* Filter Content */}
                 <div className="p-4 sm:p-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] gap-4">
                         {/* Date range */}
                         <div className="space-y-2">
                             <label className="block text-sm text-gray-600 dark:text-[#a1a1a6]">
@@ -414,7 +414,7 @@ const AnalyticsDashboard = ({
                             <label className="block text-sm text-gray-600 dark:text-[#a1a1a6]">
                                 Quick range
                             </label>
-                            <div className="flex gap-2 flex-wrap">
+                            <div className="flex gap-1 p-1 bg-gray-100 dark:bg-white/[0.04] rounded-[10px] border border-gray-200 dark:border-white/[0.06]">
                                 {[
                                     { label: 'Today', value: 'today' },
                                     { label: 'Week', value: 'week' },
@@ -426,7 +426,7 @@ const AnalyticsDashboard = ({
                                         key={preset.value}
                                         type="button"
                                         onClick={() => applyQuickFilter(preset.value)}
-                                        className="px-3 h-8 text-sm text-gray-700 dark:text-[#a1a1a6] bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] rounded-lg hover:bg-gray-50 dark:hover:bg-white/[0.08] transition-colors"
+                                        className="flex-1 whitespace-nowrap rounded-md px-2.5 h-8 text-sm text-gray-600 dark:text-[#a1a1a6] hover:bg-white dark:hover:bg-[#2a2a2c] hover:text-gray-900 dark:hover:text-[#ededed] transition-colors"
                                     >
                                         {preset.label}
                                     </button>
@@ -464,39 +464,39 @@ const AnalyticsDashboard = ({
 
             {/* Summary Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="glass-card p-5">
+                <div className="glass-card p-5 md:p-6">
                   <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">{skipSavings ? 'Spending' : 'Expenses'}</p>
-                  <p className={"mt-2 text-xl md:text-2xl leading-none font-medium tabular-nums text-gray-900 dark:text-[#ededed]"}>
-                    <Amount value={summary.totalExpenses} currency={currency} />
+                  <p className={"mt-2.5 text-xl md:text-[28px] leading-tight md:leading-none font-medium tabular-nums break-all md:truncate text-gray-900 dark:text-[#ededed]"}>
+                    <Amount whole value={summary.totalExpenses} currency={currency} />
                   </p>
-                  <p className="mt-2 text-xs text-gray-500 dark:text-[#85858b]">{summary.expenseCount} transaction{summary.expenseCount !== 1 ? 's' : ''}</p>
+                  <p className="mt-2.5 text-xs text-gray-500 dark:text-[#85858b]">{summary.expenseCount} transaction{summary.expenseCount !== 1 ? 's' : ''}</p>
                   {skipSavings && savingsLeftOut > 0 && (
-                    <p className="mt-1 text-xs text-gray-500 dark:text-[#85858b]"><Amount value={savingsLeftOut} currency={currency} /> to savings, left out</p>
+                    <p className="mt-1 text-xs text-gray-500 dark:text-[#85858b]"><Amount whole value={savingsLeftOut} currency={currency} /> to savings, left out</p>
                   )}
                 </div>
 
-                <div className="glass-card p-5">
+                <div className="glass-card p-5 md:p-6">
                   <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">Income</p>
-                  <p className={"mt-2 text-xl md:text-2xl leading-none font-medium tabular-nums text-gray-900 dark:text-[#ededed]"}>
-                    <Amount value={summary.totalIncome} currency={currency} />
+                  <p className={"mt-2.5 text-xl md:text-[28px] leading-tight md:leading-none font-medium tabular-nums break-all md:truncate text-gray-900 dark:text-[#ededed]"}>
+                    <Amount whole value={summary.totalIncome} currency={currency} />
                   </p>
-                  <p className="mt-2 text-xs text-gray-500 dark:text-[#85858b]">{summary.incomeCount} transaction{summary.incomeCount !== 1 ? 's' : ''}</p>
+                  <p className="mt-2.5 text-xs text-gray-500 dark:text-[#85858b]">{summary.incomeCount} transaction{summary.incomeCount !== 1 ? 's' : ''}</p>
                 </div>
 
-                <div className="glass-card p-5">
+                <div className="glass-card p-5 md:p-6">
                   <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">Net</p>
-                  <p className={`mt-2 text-xl md:text-2xl leading-none font-medium tabular-nums ${summary.netAmount >= 0 ? 'text-green-600 dark:text-[#4cc38a]' : 'text-red-600 dark:text-[#e5484d]'}`}>
-                    <Amount value={Math.abs(summary.netAmount)} currency={currency} sign={summary.netAmount < 0 ? '−' : undefined} />
+                  <p className={`mt-2.5 text-xl md:text-[28px] leading-tight md:leading-none font-medium tabular-nums break-all md:truncate ${summary.netAmount < 0 ? 'text-red-600 dark:text-[#e5484d]' : 'text-gray-900 dark:text-[#ededed]'}`}>
+                    <Amount whole value={Math.abs(summary.netAmount)} currency={currency} sign={summary.netAmount < 0 ? '−' : summary.netAmount > 0 ? '+' : undefined} />
                   </p>
-                  <p className="mt-2 text-xs text-gray-500 dark:text-[#85858b]">Income minus expenses</p>
+                  <p className="mt-2.5 text-xs text-gray-500 dark:text-[#85858b]">Income minus expenses</p>
                 </div>
 
-                <div className="glass-card p-5">
+                <div className="glass-card p-5 md:p-6">
                   <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">Average per day</p>
-                  <p className={"mt-2 text-xl md:text-2xl leading-none font-medium tabular-nums text-gray-900 dark:text-[#ededed]"}>
-                    <Amount value={summary.avgDailyExpense} currency={currency} />
+                  <p className={"mt-2.5 text-xl md:text-[28px] leading-tight md:leading-none font-medium tabular-nums break-all md:truncate text-gray-900 dark:text-[#ededed]"}>
+                    <Amount whole value={summary.avgDailyExpense} currency={currency} />
                   </p>
-                  <p className="mt-2 text-xs text-gray-500 dark:text-[#85858b]">Over {summary.daysDiff} day{summary.daysDiff !== 1 ? 's' : ''}</p>
+                  <p className="mt-2.5 text-xs text-gray-500 dark:text-[#85858b]">Over {summary.daysDiff} day{summary.daysDiff !== 1 ? 's' : ''}</p>
                 </div>
             </div>
 

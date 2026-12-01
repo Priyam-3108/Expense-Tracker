@@ -670,7 +670,7 @@ const Expenses = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-4 md:mb-6">
         <div>
-          <h1 className="text-2xl md:text-[28px] leading-tight font-medium text-gray-900 dark:text-[#ededed]">Expenses</h1>
+          <h1 className="text-2xl md:text-[32px] leading-tight font-medium tracking-[-0.02em] text-gray-900 dark:text-[#ededed]">Expenses</h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-[#a1a1a6]">
             Every entry in your ledger, spending and income
           </p>
@@ -749,19 +749,19 @@ const Expenses = () => {
         <div className="col-span-2 md:col-span-1 p-4 md:p-5 border-b md:border-b-0 md:border-r border-gray-200 dark:border-white/[0.07]">
           <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">Net for selected dates</p>
           <p className={`mt-3 pb-2 text-[26px] md:text-[28px] leading-none font-medium tabular-nums ${netAmount < 0 ? 'text-red-600 dark:text-[#e5484d]' : 'text-gray-900 dark:text-[#ededed]'}`}>
-            <Amount value={Math.abs(netAmount)} currency={currency} sign={netAmount < 0 ? '−' : netAmount > 0 ? '+' : undefined} className="double-rule" />
+            <Amount whole value={Math.abs(netAmount)} currency={currency} sign={netAmount < 0 ? '−' : netAmount > 0 ? '+' : undefined} className="double-rule" />
           </p>
         </div>
         <div className="p-4 md:p-5 border-r border-gray-200 dark:border-white/[0.07]">
           <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">Income</p>
-          <p className="mt-2 md:mt-3 text-base md:text-lg md:text-xl leading-none font-medium tabular-nums text-gray-900 dark:text-[#ededed]">
-            <Amount value={totalIncomeAmount} currency={currency} />
+          <p className="mt-2 md:mt-3 text-xl md:text-2xl leading-tight md:leading-none font-medium tabular-nums break-all md:truncate text-gray-900 dark:text-[#ededed]">
+            <Amount whole value={totalIncomeAmount} currency={currency} />
           </p>
         </div>
         <div className="p-4 md:p-5">
           <p className="text-sm text-gray-600 dark:text-[#a1a1a6]">Expenses</p>
-          <p className="mt-2 md:mt-3 text-base md:text-lg md:text-xl leading-none font-medium tabular-nums text-gray-900 dark:text-[#ededed]">
-            <Amount value={totalExpenseAmount} currency={currency} />
+          <p className="mt-2 md:mt-3 text-xl md:text-2xl leading-tight md:leading-none font-medium tabular-nums break-all md:truncate text-gray-900 dark:text-[#ededed]">
+            <Amount whole value={totalExpenseAmount} currency={currency} />
           </p>
         </div>
       </div>

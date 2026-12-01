@@ -2,6 +2,7 @@ import { Pencil, Trash2, Banknote, Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Amount from './Amount';
 import EmptyState from './EmptyState';
+import { formatDate } from '../utils/helpers';
 
 const dueInfo = (debt, today) => {
     if (!debt.dueDate || debt.status === 'paid') return null;
@@ -9,7 +10,7 @@ const dueInfo = (debt, today) => {
     if (days < 0) return { text: `Overdue by ${-days}d`, cls: 'text-red-600 dark:text-[#e5484d]' };
     if (days === 0) return { text: 'Due today', cls: 'text-brass-700 dark:text-brass' };
     if (days <= 7) return { text: `Due in ${days}d`, cls: 'text-brass-700 dark:text-brass' };
-    return { text: `Due ${debt.dueDate}`, cls: '' };
+    return { text: `Due ${formatDate(debt.dueDate, 'MMM d')}`, cls: '' };
 };
 
 const iconBtn = 'p-2.5 rounded-lg text-gray-400 dark:text-[#85858b] hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brass/50';
@@ -48,7 +49,7 @@ export default function DebtList({ debts, today, onRecord, onEdit, onDelete, onA
                             <div className="min-w-0">
                                 <p className="text-sm font-medium text-gray-900 dark:text-[#ededed] truncate">{d.personName}</p>
                                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-[#85858b]">
-                                    <span>{lent ? 'Lent' : 'Borrowed'} <span className="font-mono">{d.date}</span></span>
+                                    <span>{lent ? 'Lent' : 'Borrowed'} <span className="font-mono">{formatDate(d.date, 'MMM dd, yyyy')}</span></span>
                                     {due && <span className={due.cls}>· {due.text}</span>}
                                     {paid && <span>· Settled</span>}
                                 </div>

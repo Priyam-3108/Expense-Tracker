@@ -99,7 +99,7 @@ export default function Debts() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl md:text-[28px] leading-tight font-medium text-gray-900 dark:text-[#ededed]">Debts</h1>
+                    <h1 className="text-2xl md:text-[32px] leading-tight font-medium tracking-[-0.02em] text-gray-900 dark:text-[#ededed]">Debts</h1>
                     <p className="mt-1 text-sm text-gray-500 dark:text-[#a1a1a6]">Money you lent and borrowed, and what is still open</p>
                 </div>
                 <div className="flex gap-2">
@@ -166,7 +166,7 @@ export default function Debts() {
 
                 <div className="flex items-center justify-between mt-3 py-3 text-xs text-gray-500 dark:text-[#85858b] border-y border-gray-200 dark:border-white/[0.06]">
                     <span>{visible.length} record{visible.length === 1 ? '' : 's'}</span>
-                    {total > 0 && <span>Pending total <Amount value={total} currency={currency} className="tabular-nums text-gray-900 dark:text-[#ededed]" /></span>}
+                    {total > 0 && <span>Pending total <Amount whole value={total} currency={currency} className="tabular-nums text-gray-900 dark:text-[#ededed]" /></span>}
                 </div>
 
                 <DebtList
